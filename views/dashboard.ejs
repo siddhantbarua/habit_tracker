@@ -1,0 +1,31 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habits</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <h1>Dashboard</h1>
+    <div class="heatmap-grid">
+        <% 
+          const today = new Date();
+          for (let i = diffDays; i >= 0; i--) {
+            const d = new Date(today);
+            d.setDate(today.getDate() - i);
+            const isoDate = d.toISOString().split('T')[0]; 
+            const log = logs.find(l => l.date === isoDate);
+            const count = log ? log.count : 0;
+
+            // pick CSS class based on count
+            let cls = "day";
+            if (count >= 3) cls += " level-3";
+            else if (count == 2) cls += " level-2";
+            else if (count == 1) cls += " level-1";
+        %>
+        <div class="<%= cls %>"></div>
+        <% } %>
+    </div>
+    
+</body>
+</html>
