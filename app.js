@@ -5,6 +5,11 @@ const bcrypt = require('bcrypt');
 const session = require('express-session');
 const methodOverride = require('method-override');
 
+const habitsRouter = require('./routes/habits');
+const logsRouter = require('./routes/logs');
+const usersRouter = require('./routes/users');
+const dashboardRouter = require('./routes/dashboard');
+
 const app = express();
 
 app.set('view engine', 'ejs')
@@ -36,68 +41,28 @@ app.get('/', (req, res) => {
     res.redirect('/dashboard') 
 })
 
-app.get('/register', (req, res) => {
-    res.render('register')
-})
-
-app.post('/register', (req, res) => {
-    const { username, password } = req.body;
-    const hashedPassword = bcrypt.hashSync(password, 12);
-    db.run(`INSERT INTO users (username, password) VALUES (?, ?)`, [username, hashedPassword], (err) => {
-        if (err) {
-            if (err.message.includes("UNIQUE constraint failed")) {
-                return res.status(400).send("Username already exists");
-            }
-            return res.status(500).send(err.message);
-        }
-        res.redirect('/habits');
-    });
-})
-
-app.get('/login', (req, res) => {
-    res.render('login')
-})
-
-app.post('/login', (req, res) => {
-    const { username, password } = req.body;
-    db.get(`SELECT * FROM users WHERE username = ?`, [username], (err, user) => {
-        if (err) return res.status(500).send("DB error");
-        if (!user || !bcrypt.compareSync(password, user.password)) {
-            return res.status(401).send("Invalid credentials");
-        }
-        req.session.userId = user.id;
-        res.redirect('/habits');
-    });
-})
-
-app.get('/logout', (req, res) => {
-    req.session.destroy();
-    res.redirect('/login');
-})
+app.use('/', usersRouter);
 
 app.get('/dashboard', requireLogin, (req, res) => {
-    const {startDate, endDate} = req.query;
 
-    const start = new Date(startDate);
-    const end = new Date(endDate);
     const userId = req.session.userId;
+    const now = new Date();
+    const startDate = new Date(now.getFullYear(), 0, 1, 12);
+    console.log(startDate, now);
 
-    // Difference in milliseconds → convert to days
-    const diffTime = end - start;
-    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1; 
+    let habits = 0;
 
-    if (startDate && endDate) {
-        db.all(`SELECT date, COUNT(*) as count FROM logs WHERE date BETWEEN ? AND ? AND user_id = ? GROUP BY date`, [startDate, endDate, userId], (err, logs) => {
-            if (err) return res.status(500).send("DB error");
-            console.log(logs);
-            res.render('dashboard', { logs, diffDays });
-        });
-        return;
-    }
+    db.all(`SELECT * FROM habits where user_id = ?`, [userId], (err, result) => {
+        if (err) return res.status(500).send("DB error");
+        habits = result.length;
+    });
+    console.log(habits);
+
     db.all(`SELECT date, COUNT(*) as count FROM logs where user_id = ? GROUP BY date`, [userId], (err, logs) => {
         if (err) return res.status(500).send("DB error");
         console.log(logs);
-        res.render('dashboard', { logs, diffDays: 365 });
+        console.log(habits)
+        res.render('dashboard', { logs, startDate, endDate: now, habits });
     });
 })
 

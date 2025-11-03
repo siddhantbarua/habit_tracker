@@ -6,26 +6,47 @@
     <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-    <h1>Dashboard</h1>
+  <div class="dashboard-container">
+    <h1>Habit Tracker</h1>
     <div class="heatmap-grid">
-        <% 
-          const today = new Date();
-          for (let i = diffDays; i >= 0; i--) {
-            const d = new Date(today);
-            d.setDate(today.getDate() - i);
-            const isoDate = d.toISOString().split('T')[0]; 
-            const log = logs.find(l => l.date === isoDate);
-            const count = log ? log.count : 0;
+    <%
+        // Clone startDate to avoid mutating it
+        let current = new Date(startDate);
+        while (current <= endDate) {
+            // Start of the week (Sunday)
+            let week = [];
+            for (let d = 0; d < 7 && current <= endDate; d++) {
+                const isoDate = current.toISOString().split('T')[0];
+                const log = logs.find(l => l.date === isoDate);
+                const count = log ? log.count : 0;
+                let cls = "day";
+                console.log(habits)
+            
+                if (count / habits >= 5) cls += " level-5";
+                else if (count / habits == 4) cls += " level-4";
+                else if (count / habits == 3) cls += " level-3";
+                else if (count / habits == 2) cls += " level-2";
+                else if (count / habits == 1) cls += " level-1";
+                else cls += " level-0";
+                week.push({ cls, isoDate, count });
+                current.setDate(current.getDate() + 1);
+            }
+    %>
+        <div class="week-column">
+            <% week.forEach(day => { %>
+                <div class="<%= day.cls %>" title="<%= day.isoDate %>: <%= day.count %> log(s)"></div>
+            <% }); %>
+        </div>
+    <% } %>
 
-            // pick CSS class based on count
-            let cls = "day";
-            if (count >= 3) cls += " level-3";
-            else if (count == 2) cls += " level-2";
-            else if (count == 1) cls += " level-1";
-        %>
-        <div class="<%= cls %>"></div>
-        <% } %>
     </div>
-    
+    <div class="menu-section">
+        <a href="/habits" class="menu-link">Manage Habits</a>
+        <form method="POST" action="/logout" style="display:inline;">
+            <button type="submit" class="menu-link">Logout</button>
+        </form>    
+    </div>
+  </div>
 </body>
+
 </html>
