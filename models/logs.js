@@ -13,5 +13,24 @@ db.serialize(() => {
     )`);
 });
 
+function getLogsForDay(date, userId, callback) {
+    db.run(`SELECT * FROM logs WHERE user_id = ? AND date = ?`,
+        [date, userId],
+        callback);
+}
+
+function logHabitForDay(date, habitId, userId, created_at, callback) {
+    db.run(`INSERT INTO logs (habit_id, user_id, date, created_at) VALUES (?, ?, ?, ?)`,
+        [habitId, userId, date, created_at],
+        callback
+    )
+}
+
+function deleteHabitLogForDay(id, callback) {
+    db.run(`DELETE FROM logs where id = ?`,
+        [id],
+        callback
+    )
+}
 
 module.exports = db;    

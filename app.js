@@ -19,14 +19,6 @@ app.use(express.urlencoded({ extended: true }))
 app.use(express.static(path.join(__dirname, 'public')))
 app.use(methodOverride('_method'))
 
-// Middleware to check if user is logged in
-const requireLogin = (req, res, next) => {
-    if (!req.session.userId) {
-        return res.redirect('/login');
-    }
-    next();
-};
-
 app.use(session({
     secret: 'supersecretkey',
     resave: false,
@@ -41,6 +33,8 @@ app.get('/', (req, res) => {
     res.redirect('/dashboard') 
 })
 
+app.use('/habits', habitsRouter);
+app.use('/logs', logsRouter);
 app.use('/', usersRouter);
 
 app.get('/dashboard', requireLogin, (req, res) => {
@@ -65,47 +59,6 @@ app.get('/dashboard', requireLogin, (req, res) => {
         res.render('dashboard', { logs, startDate, endDate: now, habits });
     });
 })
-
-app.get('/habits', requireLogin, (req, res) => {
-    const userId = req.session.userId;
-    db.all('SELECT * FROM habits where user_id = ?', [userId], (err, rows) => {
-        if (err) {
-            return res.status(500).send("Database error")
-        }
-        res.render('habits', { habits: rows })
-    })
-})
-
-app.post('/habits', requireLogin, (req, res) => {
-    const userId = req.session.userId;  
-    const { name } = req.body;
-    db.run(`INSERT INTO habits (name, user_id) VALUES (?, ?)`, [name, userId], (err) => {
-        if (err) return res.status(500).send("DB error");
-        res.redirect('/habits');
-    }); 
-})
-
-app.delete('/habits/:id', requireLogin, (req, res) => {
-    const { id } = req.params;
-    const userId = req.session.userId;  
-    db.run(`DELETE FROM habits WHERE id = ? AND user_id = ?`, [id, userId], function(err) {
-        if (err) return res.status(500).send("DB error");
-        if (this.changes === 0) return res.status(404).send("Habit not found or not authorized");
-        res.sendStatus(200);
-    });
-})
-
-app.post('/log/:habitId', requireLogin, (req, res) => {   
-    const { habitId } = req.params;
-    const today = new Date().toISOString().split("T")[0];
-    const userId = req.session.userId;  
-
-    db.run(`INSERT INTO logs (habit_id, date, user_id) VALUES (?, ?, ?)`, [habitId, today, userId], (err) => {
-        if (err) return res.status(500).send("DB error");
-        res.redirect('/habits');
-    });
-})
-
 
 app.listen(3000, () => {
     console.log("Connected to port 3000!")

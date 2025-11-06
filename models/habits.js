@@ -12,4 +12,38 @@ db.serialize(() => {
     )`);
 });
 
+function createHabit(name, userId, callback) {
+    db.run(`INSERT INTO habits (name, user_id) VALUES (?, ?)`, 
+        [name, userId], 
+        callback);
+}
+
+function getHabitsByUserId(userId, callback) {
+    db.all(`SELECT * FROM habits WHERE user_id = ?`, [userId], callback);
+}
+
+function deleteHabit(habitId, userId, callback) {
+    db.run(`DELETE FROM habits WHERE id = ? AND user_id = ?`, 
+        [habitId, userId], 
+        callback);
+}
+
+function archiveHabit(habitId, userId, callback) {
+    db.run(`UPDATE habits SET archived = 1 WHERE id = ? AND user_id = ?`, 
+        [habitId, userId], 
+        callback);
+}
+
+function unarchiveHabit(habitId, userId, callback) {
+    db.run(`UPDATE habits SET archived = 0 WHERE id = ? AND user_id = ?`, 
+        [habitId, userId], 
+        callback);
+}
+
+function updateHabitName(habitId, userId, newName, callback) {
+    db.run(`UPDATE habits SET name = ? WHERE id = ? AND user_id = ?`, 
+        [newName, habitId, userId], 
+        callback);
+}
+
 module.exports = db;
