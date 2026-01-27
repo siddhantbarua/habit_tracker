@@ -21,5 +21,6 @@ function findUserByUsername(username, callback) {
 
 module.exports = {
     createUser,
-    findUserByUsername
+    findUserByUsername,
+    getUserByUsername: findUserByUsername
 };    

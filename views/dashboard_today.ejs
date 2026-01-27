@@ -1,0 +1,77 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Today</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="dashboard-container">
+    <h1>Today: <%= today %></h1>
+
+    <% if (habits.length === 0 && (!completedHabits || completedHabits.length === 0)) { %>
+      <p>No habits due today 🎉</p>
+    <% } else { %>
+      <ul>
+        <% habits.forEach(h => { %>
+          <li class="habit-item">
+            <strong><%= h.name %></strong>
+            (<%= h.period %> / <%= h.type %>)
+            <% if (h.type === 'progress') { %>
+              <div>
+                <span>Progress: <%= h.currentValue %> / <%= h.targetValue %> <%= h.unit || '' %></span>
+                <% if (h.remaining != null) { %>
+                  <span> (Remaining: <%= h.remaining %> <%= h.unit || '' %>)</span>
+                <% } %>
+              </div>
+              <form method="POST" action="/logs/<%= h.id %>">
+                <input type="number" step="0.1" name="value" placeholder="Add amount">
+                <button type="submit">Log</button>
+              </form>
+            <% } else { %>
+              <form method="POST" action="/logs/<%= h.id %>">
+                <button type="submit" class="primary-button">Mark done for today</button>
+              </form>
+            <% } %>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+
+    <% if (completedHabits && completedHabits.length > 0) { %>
+      <h2>Completed this period</h2>
+      <ul>
+        <% completedHabits.forEach(h => { %>
+          <li class="habit-item">
+            <div>
+              <label>
+                <input type="checkbox" checked disabled>
+                <span style="text-decoration: line-through;">
+                  <%= h.name %> (<%= h.period %> / <%= h.type %>)
+                </span>
+              </label>
+              <% if (h.type === 'progress' && h.targetValue != null) { %>
+                <span>
+                  – <%= h.currentValue %> / <%= h.targetValue %> <%= h.unit || '' %>
+                </span>
+              <% } %>
+            </div>
+            <form method="POST" action="/logs/<%= h.id %>/undo">
+              <button type="submit" class="secondary-button">Move back to today</button>
+            </form>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+
+    <div class="menu-section">
+      <a href="/dashboard" class="menu-link">View Heatmap</a>
+      <a href="/habits" class="menu-link">Manage Habits</a>
+      <form method="POST" action="/logout" style="display:inline;">
+          <button type="submit" class="menu-link">Logout</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
+

@@ -10,7 +10,6 @@
     <h1>Habit Tracker</h1>
     <div class="heatmap-grid">
     <%
-        // Clone startDate to avoid mutating it
         let current = new Date(startDate);
         while (current <= endDate) {
             // Start of the week (Sunday)
@@ -20,8 +19,7 @@
                 const log = logs.find(l => l.date === isoDate);
                 const count = log ? log.count : 0;
                 let cls = "day";
-                console.log(habits)
-            
+
                 if (count / habits >= 5) cls += " level-5";
                 else if (count / habits == 4) cls += " level-4";
                 else if (count / habits == 3) cls += " level-3";
@@ -41,6 +39,7 @@
 
     </div>
     <div class="menu-section">
+        <a href="/dashboard/today" class="menu-link">Today</a>
         <a href="/habits" class="menu-link">Manage Habits</a>
         <form method="POST" action="/logout" style="display:inline;">
             <button type="submit" class="menu-link">Logout</button>
